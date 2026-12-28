@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>гав</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Unbounded', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* CSS змінні для тем: Hatsune Miku, Kasane Teto, Adachi Rei */
+        :root, body.theme-miku {
+            --bg: #06070f;
+            --accent-1: #00f5d4;
+            --accent-2: #ff2e93;
+            --accent-3: #9d4edd;
+            --orb-1: rgba(0, 245, 212, 0.22);
+            --orb-2: rgba(255, 46, 147, 0.18);
+            --particle: 0, 245, 212;
+        }
+        body.theme-teto {
+            --bg: #090507;
+            --accent-1: #ff2a5f;
+            --accent-2: #ff6b8b;
+            --accent-3: #c1121f;
+            --orb-1: rgba(255, 42, 95, 0.24);
+            --orb-2: rgba(193, 18, 31, 0.2);
+            --particle: 255, 42, 95;
+        }
+        body.theme-rei {
+            --bg: #090807;
+            --accent-1: #ff7b00;
+            --accent-2: #ffaa00;
+            --accent-3: #64748b;
+            --orb-1: rgba(255, 123, 0, 0.22);
+            --orb-2: rgba(255, 170, 0, 0.14);
+            --particle: 255, 123, 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            transition: background-color 0.6s ease;
+        }
+
+        .glass {
+            background: rgba(16, 16, 28, 0.58);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .glass:hover {
+            border-color: color-mix(in srgb, var(--accent-1) 50%, transparent);
+            box-shadow: 0 12px 40px color-mix(in srgb, var(--accent-1) 14%, transparent);
+            transform: translateY(-4px);
+        }
+
+        .neon-text {
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% auto;
+            animation: gradientFlow 6s linear infinite;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .accent-text { color: var(--accent-1); }
+        .accent2-text { color: var(--accent-2); }
+        .accent-border { border-color: color-mix(in srgb, var(--accent-1) 45%, transparent); }
+        .accent-bg { background-color: color-mix(in srgb, var(--accent-1) 15%, transparent); }
+        .accent-btn {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: #05050a;
+            box-shadow: 0 0 24px color-mix(in srgb, var(--accent-1) 30%, transparent);
+        }
+
+        .grid-overlay {
+            background-size: 48px 48px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        .tab-active {
+            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-1) 30%, transparent), color-mix(in srgb, var(--accent-2) 20%, transparent));
+            border-color: var(--accent-1) !important;
+            color: #fff;
+            box-shadow: 0 0 18px color-mix(in srgb, var(--accent-1) 25%, transparent);
+        }
+
+        /* Поява при скролі */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Еквалайзер для плейлиста */
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background: var(--accent-1);
+            height: 4px;
+            transition: height 0.2s ease;
+        }
+        .playing .eq-bar {
+            animation: eqBounce 0.65s ease-in-out infinite alternate;
+        }
+        .playing .eq-bar:nth-child(2) { animation-delay: 0.18s; background: var(--accent-2); }
+        .playing .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+        .playing .eq-bar:nth-child(4) { animation-delay: 0.12s; background: var(--accent-2); }
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #06070f; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--accent-1), var(--accent-2));
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="theme-miku relative selection:bg-white selection:text-black">
+    <!-- Інтерактивний Canvas-фон -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    <div class="fixed inset-0 grid-overlay pointer-events-none z-0"></div>
+    <div class="fixed top-[-15%] left-[-10%] w-[55vw] h-[55vw] rounded-full blur-[130px] pointer-events-none z-0 animate-pulse-slow transition-colors duration-700" style="background: var(--orb-1);"></div>
+    <div class="fixed bottom-[-15%] right-[-10%] w-[50vw] h-[50vw] rounded-full blur-[130px] pointer-events-none z-0 animate-pulse-slow transition-colors duration-700" style="background: var(--orb-2);"></div>
+
+    <!-- Сповіщення (Toast) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 glass px-5 py-3 rounded-2xl accent-border text-xs sm:text-sm flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <i class="fa-solid fa-check-circle accent-text"></i>
+        <span id="toast-text">Скопійовано!</span>
+    </div>
+
+    <!-- Навігація -->
+    <nav class="sticky top-0 z-40 glass border-b border-white/10 px-4 sm:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <a href="#top" class="font-display font-bold text-base sm:text-xl tracking-wider flex items-center gap-2.5 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full animate-ping" style="background: var(--accent-1);"></span>
+                <span>gizuzgix</span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-6 text-xs">
+                <a href="#dev" class="hover:text-white text-slate-300 transition">Minecraft &amp; Dev</a>
+                <a href="#games" class="hover:text-white text-slate-300 transition">Ігри &amp; Ритм</a>
+                <a href="#creative" class="hover:text-white text-slate-300 transition">Музика, Арт &amp; 3D</a>
+                <a href="#contact" class="hover:text-white text-slate-300 transition">Контакти</a>
+            </div>
+
+            <!-- Перемикач теми: Miku / Teto / Adachi Rei -->
+            <div class="flex items-center gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 shrink-0">
+                <button type="button" onclick="setTheme('miku')" data-theme-btn="miku" class="theme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-white/15 text-white">Miku</button>
+                <button type="button" onclick="setTheme('teto')" data-theme-btn="teto" class="theme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer text-slate-400 hover:text-white">Teto</button>
+                <button type="button" onclick="setTheme('rei')" data-theme-btn="rei" class="theme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer text-slate-400 hover:text-white">Rei</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="top" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <!-- Hero-секція -->
+        <section class="min-h-[82vh] flex flex-col justify-center items-center text-center py-16">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs mb-6 accent-border animate-float">
+                <i class="fa-solid fa-location-dot accent2-text"></i>
+                <span>Cherkasy, UA</span>
+            </div>
+
+            <h1 class="font-display font-black text-5xl sm:text-7xl md:text-8xl tracking-tight mb-5 neon-text">
+                gizuzgix
+            </h1>
+
+            <p class="font-display text-xs sm:text-base md:text-lg text-slate-300 max-w-2xl mb-10 leading-relaxed">
+                Minecraft-сервери <span class="accent-text">•</span> Ритм-ігри <span class="accent2-text">•</span> Vocaloid <span class="accent-text">•</span> Чартинг <span class="accent2-text">•</span> 3D-моделі
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-10">
+                <a href="#dev" class="accent-btn px-6 py-3.5 rounded-2xl font-display font-bold text-xs sm:text-sm hover:scale-105 transition flex items-center gap-2">
+                    <i class="fa-solid fa-code"></i> Minecraft &amp; Dev
+                </a>
+                <a href="#games" class="px-6 py-3.5 rounded-2xl glass accent-border font-display font-semibold text-xs sm:text-sm hover:scale-105 transition flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad accent2-text"></i> Ігри &amp; Ритм
+                </a>
+                <a href="#creative" class="px-6 py-3.5 rounded-2xl glass border border-white/15 font-display font-semibold text-xs sm:text-sm hover:scale-105 transition flex items-center gap-2">
+                    <i class="fa-solid fa-headphones accent-text"></i> Vocaloid &amp; 3D
+                </a>
+            </div>
+
+            <!-- Генератор випадкових фактів -->
+            <div class="w-full max-w-2xl glass rounded-2xl p-4 sm:p-5 border border-white/10">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left text-xs sm:text-sm text-slate-300 flex-1 transition-opacity duration-200" id="fact-display">
+                        Натисни кнопку справа, щоб дізнатися випадковий факт про мене!
+                    </div>
+                    <button type="button" onclick="randomFact()" class="px-4 py-2.5 rounded-xl accent-bg accent-border border accent-text text-xs font-semibold transition hover:scale-105 flex items-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-dice"></i> Випадковий факт
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секція: Minecraft & Dev -->
+        <section id="dev" class="py-16 scroll-mt-20 reveal">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-11 h-11 rounded-2xl accent-bg accent-border border flex items-center justify-center accent-text text-lg">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl">Minecraft &amp; Dev</h2>
+                    <p class="text-xs text-slate-400">Paper/Spigot (до 26.3) • Skript • Fabric • Litematica</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Сервер Gizver -->
+                <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-3 rounded-2xl accent-bg accent-text text-xl"><i class="fa-solid fa-server"></i></span>
+                            <span class="text-[11px] px-3 py-1 rounded-full accent-bg accent-border border accent-text">Paper (до 26.3)</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl mb-2">Сервер Gizver</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                            Власний Minecraft-сервер із продуманою економікою, кастомними командами та оптимізованими плагінами.
+                        </p>
+                        <div class="flex flex-wrap gap-1.5 mb-5">
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/rocket</span>
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/dropclose</span>
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/trykill</span>
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/zarplata</span>
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/provirka</span>
+                            <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 accent-text">/links</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="copyText('Gizver.aternos.me', 'IP сервера скопійовано!')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 accent-border border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-regular fa-copy accent-text"></i> Gizver.aternos.me
+                    </button>
+                </div>
+
+                <!-- Skript & Автоматизація -->
+                <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-3 rounded-2xl bg-white/10 accent2-text text-xl"><i class="fa-solid fa-scroll"></i></span>
+                            <span class="text-[11px] px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">Skript</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl mb-2">Скрипти та механіка</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                            Кастомні команди, кулдауни, звукові ефекти, перевірки гравців та зручні сервісні меню без зайвого навантаження.
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent2-text">Cooldowns</span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent2-text">GUI Menus</span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent2-text">Permissions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fabric & Litematica -->
+                <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="p-3 rounded-2xl bg-white/10 accent-text text-xl"><i class="fa-solid fa-cubes"></i></span>
+                            <span class="text-[11px] px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">Fabric Client</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl mb-2">Збірки &amp; Схематики</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+                            Оптимізовані клієнтські збірки на Fabric, складний редстоун та будівництво за схематиками в Litematica.
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent-text">Main Client</span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent-text">Sodium</span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent-text">Sodium Extra</span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/5 accent-text">Litematica</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Міні-термінал Skript -->
+            <div class="glass rounded-3xl overflow-hidden border border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-black/40 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs text-slate-400 ml-2">skript-terminal</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="showSkript('rocket')" data-sk="rocket" class="sk-btn tab-active px-3 py-1 rounded-lg border border-white/10 text-[11px] cursor-pointer">/rocket</button>
+                        <button type="button" onclick="showSkript('zarplata')" data-sk="zarplata" class="sk-btn px-3 py-1 rounded-lg border border-white/10 text-[11px] text-slate-400 hover:text-white cursor-pointer">/zarplata</button>
+                        <button type="button" onclick="showSkript('trykill')" data-sk="trykill" class="sk-btn px-3 py-1 rounded-lg border border-white/10 text-[11px] text-slate-400 hover:text-white cursor-pointer">/trykill</button>
+                    </div>
+                </div>
+                <pre id="skript-code" class="p-5 text-xs sm:text-sm overflow-auto max-h-[420px] leading-relaxed accent-text"><code>command /rocket [&lt;player&gt;]:
+    permission: custom.rocket
+    permission message: &amp;cУ вас немає доступу до цієї команди!
+    trigger:
+        # Визначаємо ціль: вказаний гравець або той, хто ввів команду
+        if arg-1 is set:
+            set {_target} to arg-1
+        else:
+            set {_target} to player
+
+        # Перевірка, чи гравець у мережі
+        if {_target} is online:
+            # 1. Запущений ефект та звук на позиції цілі
+            spawn firework at location of {_target}
+            play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
+
+            # Повідомлення
+            if {_target} is not player:
+                send "&amp;aВи підкинули гравця &amp;e%{_target}% &amp;aу небо!" to player
+            send "&amp;aвас запустили в небо!" to {_target}
+
+            # 2. Додаємо гравця до списку захищених від падіння
+            add {_target} to {rocket.no_fall::*}
+
+            # 3. Плавний підйом на ~500 блоків
+            loop 35 times:
+                set velocity of {_target} to vector(0, 2.2, 0)
+                wait 3 ticks
+        else:
+            send "&amp;cВказаного гравця немає в мережі!" to player
+
+# Захист від шкоди при приземленні
+on damage of player:
+    if damage cause is fall:
+        if {rocket.no_fall::*} contains victim:
+            cancel event
+            # Видаляємо гравця зі списку після приземлення
+            remove victim from {rocket.no_fall::*}
+            send "&amp;eВи успішно приземлилися!" to victim</code></pre>
+            </div>
+        </section>
+
+        <!-- Секція: Ігри & Ритм-ігри -->
+        <section id="games" class="py-16 scroll-mt-20 reveal">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center accent2-text text-lg">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl">Ігри &amp; Ритм-ігри</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="filterGames('all')" data-game-tab="all" class="game-tab tab-active px-4 py-2 rounded-xl glass text-xs font-semibold cursor-pointer">Усі</button>
+                    <button type="button" onclick="filterGames('pjsk')" data-game-tab="pjsk" class="game-tab px-4 py-2 rounded-xl glass text-xs font-semibold cursor-pointer">PJSK</button>
+                    <button type="button" onclick="filterGames('charting')" data-game-tab="charting" class="game-tab px-4 py-2 rounded-xl glass text-xs font-semibold cursor-pointer">Чартинг</button>
+                    <button type="button" onclick="filterGames('gd')" data-game-tab="gd" class="game-tab px-4 py-2 rounded-xl glass text-xs font-semibold cursor-pointer">Geometry Dash</button>
+                    <button type="button" onclick="filterGames('mc')" data-game-tab="mc" class="game-tab px-4 py-2 rounded-xl glass text-xs font-semibold cursor-pointer">Minecraft</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div data-game="pjsk" class="game-card glass rounded-3xl p-6 border-l-4" style="border-left-color: var(--accent-1);">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg accent-text">Project SEKAI: Colorful Stage!</h3>
+                        <i class="fa-solid fa-music accent-text/70 text-xl"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Проходження <strong>Expert</strong> та <strong>Master</strong> чартів.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200">Rui Kamishiro</span>
+                        <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200">Emu Otori</span>
+                    </div>
+    <dl class="game-more hidden mt-5 pt-5 border-t border-white/10 grid gap-4 sm:grid-cols-3 text-xs sm:text-sm">
+                        <div><dt class="font-semibold text-white mb-1">Що граю</dt><dd class="text-slate-400 leading-relaxed">Чарти рівнів Expert та Master, де потрібні точність, читання нот і терпіння.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Треки</dt><dd class="text-slate-400 leading-relaxed">різні треки, з улюблених виділю Aishite, aishite, aishite та Konton boogie (уривки можете знайти у плейлисті)</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Улюблені персонажі</dt><dd class="text-slate-400 leading-relaxed">Rui Kamishiro та Emu Otori.</dd></div>
+                    </dl>
+                </div>
+
+                <div data-game="charting" class="game-card glass rounded-3xl p-6 border-l-4" style="border-left-color: var(--accent-2);">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg accent2-text">Supernova / Next Sekai / Sonolus</h3>
+                        <i class="fa-solid fa-sliders accent2-text/70 text-xl"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Створення власних ритм-чартів, налаштування <strong>Dynamic Stages</strong> та складних <strong>multi-layer нот</strong>.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200">Supernova Editor</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200">Next Sekai Editor</span>
+                    </div>
+    <dl class="game-more hidden mt-5 pt-5 border-t border-white/10 grid gap-4 sm:grid-cols-3 text-xs sm:text-sm">
+                        <div><dt class="font-semibold text-white mb-1">Що роблю</dt><dd class="text-slate-400 leading-relaxed">Власні чарти для Sonolus: розставляю ноти під ритм і характер треку.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Інструменти</dt><dd class="text-slate-400 leading-relaxed">Supernova Editor та Next Sekai Editor.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Фішки</dt><dd class="text-slate-400 leading-relaxed">Dynamic Stages, де сцена змінюється по ходу пісні, та складні multi-layer ноти.</dd></div>
+                    </dl>
+                </div>
+
+                <div data-game="gd" class="game-card glass rounded-3xl p-6 border-l-4 border-l-amber-400">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg text-amber-400">Geometry Dash</h3>
+                        <i class="fa-solid fa-bolt text-amber-400/70 text-xl"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Гра з <strong>Geode</strong>, створення лайаутів рівнів під популярні треки (<em>NightHawk22 - Animation Warrior Theme</em>).
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200">Geode</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200">Newgrounds</span>
+                    </div>
+    <dl class="game-more hidden mt-5 pt-5 border-t border-white/10 grid gap-4 sm:grid-cols-3 text-xs sm:text-sm">
+                        <div><dt class="font-semibold text-white mb-1">Що роблю</dt><dd class="text-slate-400 leading-relaxed">Граю та будую лайаути: основу рівня з рухом і синхронізацією під музику.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Завантажувач модів</dt><dd class="text-slate-400 leading-relaxed">Geode</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Музика</dt><dd class="text-slate-400 leading-relaxed">Популярні треки з Newgrounds, наприклад NightHawk22 — Animation Warrior Theme.</dd></div>
+                    </dl>
+                </div>
+
+                <div data-game="mc" class="game-card glass rounded-3xl p-6 border-l-4 border-l-emerald-400">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg text-emerald-400">Minecraft: Java Edition</h3>
+                        <i class="fa-solid fa-cube text-emerald-400/70 text-xl"></i>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Активна гра на сервері <strong>TeraCube</strong>, запуск через <strong>Mojo launcher (iOS)</strong>, а також гра на PC та Android tablet.
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200">TeraCube</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200">Mojo (iOS)</span>
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200">PC / Android</span>
+                    </div>
+    <dl class="game-more hidden mt-5 pt-5 border-t border-white/10 grid gap-4 sm:grid-cols-3 text-xs sm:text-sm">
+                        <div><dt class="font-semibold text-white mb-1">Де граю</dt><dd class="text-slate-400 leading-relaxed">TeraCube, а ще маю власний сервер Gizver.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Що роблю</dt><dd class="text-slate-400 leading-relaxed">Команди на Skript, редстоун та будівництво за схематиками Litematica.</dd></div>
+                        <div><dt class="font-semibold text-white mb-1">Пристрої</dt><dd class="text-slate-400 leading-relaxed">PC, Android tablet та iOS через Mojo launcher.</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секція: Музика, Арт & 3D -->
+        <section id="creative" class="py-16 scroll-mt-20 reveal">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-11 h-11 rounded-2xl accent-bg accent-border border flex items-center justify-center accent-text text-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl">Музика, Арт &amp; 3D</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Vocaloid / UTAU & Drop Mode Playlist -->
+                <div class="lg:col-span-2 glass rounded-3xl p-6 sm:p-8">
+                    <h3 class="font-display font-bold text-xl mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-headphones accent-text"></i> Vocaloid &amp; UTAU
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+                        <strong>OpenUtau / OpenUtau Mobile</strong>: робота з <code class="accent-text">.ustx</code> та <code class="accent2-text">oto.ini</code>.
+                    </p>
+
+                    <div class="mb-6">
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider mb-2">Улюблені вокалоїди</div>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">Hatsune Miku</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-200">Kasane Teto</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/30 text-orange-200">Adachi Rei</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-400/30 text-blue-200">Otomachi Una</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-200">雨衣</span>
+                        </div>
+                    </div>
+
+                    <!-- Надійний Drop Mode плейлист (Web Audio API синтез + автостоп + YouTube пошук) -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-[11px] text-slate-400 uppercase tracking-wider">міні плейлист моїх улюблених пісень</div>
+                            <button type="button" onclick="stopDrop('Зупинено')" id="drop-stop-btn" class="hidden px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] text-white transition cursor-pointer">
+                                <i class="fa-solid fa-stop mr-1"></i> Стоп
+                            </button>
+                        </div>
+
+                        <div class="mb-3.5 rounded-2xl bg-black/45 border border-white/10 p-3.5">
+                            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="drop-status-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span id="drop-status-text" class="text-slate-300 truncate">Натисни на трек — програє дроп і вимкнеться</span>
+                                </div>
+                                <span id="drop-timer" class="text-[11px] text-slate-400 font-mono shrink-0">00:00 / 00:00</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div id="drop-progress" class="h-full w-0 rounded-full transition-all duration-100" style="background: linear-gradient(90deg, var(--accent-1), var(--accent-2));"></div>
+                            </div>
+                        </div>
+
+                        <div id="drop-playlist" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- 3D & Арт -->
+                <div class="flex flex-col gap-6">
+                    <div class="glass rounded-3xl p-6 flex-1">
+                        <h3 class="font-display font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-shapes text-orange-400"></i> 3D-моделювання
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            <strong>Blender 5.2.2</strong>: робота з мешами, вертексами, proportional editing та виправлення нормалей.
+                        </p>
+                    </div>
+                    <!-- Аніме & Веб-анімація -->
+                    <div class="glass rounded-3xl p-6 flex-1">
+                        <h3 class="font-display font-bold text-lg mb-4 flex items-start gap-2">
+                            <i class="fa-solid fa-tv accent-text mt-1"></i> Те що я люблю подивитись/передивитись у вільний час
+                        </h3>
+                        <div class="flex flex-wrap gap-2.5 text-xs">
+                            <span class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">Alya Sometimes Hides Her Feelings in Russian</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">BOFURI</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">Solo Leveling</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">The Amazing Digital Circus</span>
+                            <span class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10">SMG4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Секція контактів -->
+        <section id="contact" class="py-12 scroll-mt-20 reveal">
+            <div class="glass rounded-3xl p-8 sm:p-10 text-center accent-border">
+                <h2 class="font-display font-bold text-2xl sm:text-3xl mb-3">Зв'язатися зі мною</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mb-6">Натисни на кнопку нижче, щоб скопіювати мій Discord в один клік</p>
+                <button type="button" onclick="copyText('otozex.', 'Discord otozex. скопійовано!')" class="accent-btn px-7 py-4 rounded-2xl font-display font-bold text-sm hover:scale-105 transition inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-brands fa-discord text-lg"></i>
+                    <span>otozex.</span>
+                    <i class="fa-regular fa-copy text-xs opacity-80"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Футер -->
+    <footer class="relative z-10 border-t border-white/10 glass py-7 px-4 text-center">
+        <p class="text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-center gap-3">
+            <span><strong class="accent-text">gizuzgix</strong> • Cherkasy, UA</span>
+            <span class="text-slate-600">|</span>
+            <button type="button" onclick="copyText('otozex.', 'Discord otozex. скопійовано!')" class="hover:text-white transition inline-flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-brands fa-discord text-indigo-400"></i> Discord: <strong class="accent2-text">otozex.</strong>
+            </button>
+            <span class="text-slate-600">|</span>
+            <span class="text-slate-400">Створено з Vocaloid-вайбом • 2026</span>
+        </p>
+    </footer>
+
+    <script>
+        const facts = [
+            "Мій головний Minecraft-сервер Gizver працює на Paper (до 26.3) із кастомними командами на Skript.",
+            "Я створюю власні ритм-чарти у Supernova Editor та Next Sekai Editor для Sonolus з Dynamic Stages.",
+            "Мої улюблені персонажі в Project SEKAI це Rui Kamishiro та Emu Otori!",
+            "Працюю в OpenUtau з Hatsune Miku, Kasane Teto, Adachi Rei, Otomachi Una та 雨衣.",
+            "У Geometry Dash граю з Geode і створюю лайаути під популярні треки",
+            "Моделюю у Blender 5.2.2.",
+            "Мій улюблений персонаж у The Amazing Digital Circus це Кейн!"
+        ];
+
+        function randomFact() {
+            const el = document.getElementById('fact-display');
+            if (!el) return;
+            el.style.opacity = '0';
+            setTimeout(() => {
+                const fact = facts[Math.floor(Math.random() * facts.length)];
+                el.innerHTML = `<span class="accent-text font-semibold">Факт:</span> ${fact}`;
+                el.style.opacity = '1';
+            }, 180);
+        }
+
+        function copyText(text, msg) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                }
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch (e) {}
+            showToast(msg);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
+            toastText.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 2500);
+        }
+
+        function setTheme(theme) {
+            document.body.classList.remove('theme-miku', 'theme-teto', 'theme-rei');
+            document.body.classList.add('theme-' + theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const active = btn.dataset.themeBtn === theme;
+                btn.classList.toggle('bg-white/15', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
+            const labels = {
+                miku: 'Активовано тему Hatsune Miku!',
+                teto: 'Активовано тему Kasane Teto!',
+                rei: 'Активовано тему Adachi Rei!'
+            };
+            showToast(labels[theme] || 'Тему оновлено!');
+        }
+
+        const skriptSnippets = {
+            zarplata: `command /zarplata [<player>] [<number>]:
+    permission: server.zarplata
+    permission message: &cУ вас немає прав на використання цієї команди!
+    trigger:
+        if arg-1 is not set:
+            send "&cБудь ласка, вкажіть гравця! Використання: /zarplata <гравець> <сума>" to player
+            stop
+
+        if arg-2 is not set:
+            send "&cБудь ласка, вкажіть суму! Використання: /zarplata <гравець> <сума>" to player
+            stop
+
+        add arg-2 to arg-1's balance
+        send "&aВам видано зарплату розміром &e%arg-2% &aгривень!" to arg-1
+
+        if player is not arg-1:
+            send "&aВи успішно видали зарплату гравцю &e%arg-1% &aу розмірі &e%arg-2% &aгривень." to player`,
+            rocket: `command /rocket [<player>]:
+    permission: custom.rocket
+    permission message: &cУ вас немає доступу до цієї команди!
+    trigger:
+        if arg-1 is set:
+            set {_target} to arg-1
+        else:
+            set {_target} to player
+
+        if {_target} is online:
+            # 1. Запущений ефект та звук на позиції цілі
+            spawn firework at location of {_target}
+            play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
+
+            if {_target} is not player:
+                send "&aВи підкинули гравця &e%{_target}% &aу небо!" to player
+            send "&aвас запустили в небо!" to {_target}
+
+            add {_target} to {rocket.no_fall::*}
+
+            loop 35 times:
+                set velocity of {_target} to vector(0, 2.2, 0)
+                wait 3 ticks
+        else:
+            send "&cВказаного гравця немає в мережі!" to player
+
+on damage of player:
+    if damage cause is fall:
+        if {rocket.no_fall::*} contains victim:
+            cancel event
+            remove victim from {rocket.no_fall::*}
+            send "&eВи успішно приземлилися!" to victim`,
+            trykill: `command /trykill [<player>]:
+    permission: gizver.trykill
+    permission message: &cУ вас немає доступу до цієї команди!
+    aliases: /tk
+    trigger:
+        if arg-1 is not set:
+            send "&cВкажіть нік гравця! Використання: /trykill <нік>" to player
+            stop
+        if arg-1 is player:
+            send "&cВи не можете спробувати вбити самого себе!" to player
+            stop
+        if arg-1 is not online:
+            send "&cЦього гравця немає в мережі!" to player
+            stop
+
+        chance of 30%:
+            set {_world} to world of arg-1
+            execute console command "gamerule keepInventory true"
+
+            kill arg-1
+
+            execute console command "gamerule keepInventory false"
+
+            broadcast "&cГравець &e%player% &cспробував вбити &e%arg-1% &cта у нього вийшло!"
+            play sound "entity.player.death" to all players
+        else:
+            broadcast "&aГравець &e%player% &aспробував вбити &e%arg-1%&a, але у нього не вийшло!"
+            damage player by 1 heart
+            play sound "entity.item.break" to player`
+        };
+
+        function showSkript(name) {
+            document.querySelectorAll('.sk-btn').forEach(b => {
+                const active = b.dataset.sk === name;
+                b.classList.toggle('tab-active', active);
+                b.classList.toggle('text-slate-400', !active);
+            });
+            const codeEl = document.querySelector('#skript-code code');
+            if (codeEl && skriptSnippets[name]) codeEl.textContent = skriptSnippets[name];
+        }
+
+        function filterGames(cat) {
+            document.querySelectorAll('.game-tab').forEach(b => {
+                b.classList.toggle('tab-active', b.dataset.gameTab === cat);
+            });
+            document.querySelectorAll('.game-card').forEach(card => {
+                card.classList.toggle('hidden', cat !== 'all' && card.dataset.game !== cat);
+                const solo = card.dataset.game === cat;
+                card.classList.toggle('md:col-span-2', solo);
+                card.querySelector('.game-more').classList.toggle('hidden', !solo);
+            });
+        }
+
+        const dropTracks = [
+            { title: 'Rabbit Hole', artist: 'DECO*27', duration: 8, id: 'eSW2LVbPThw', start: 40 },
+            { title: 'Mesmerizer', artist: '32ki', duration: 9, id: '19y8YTbvri8', start: 45 },
+            { title: 'Aishite, Aishite, Aishite', artist: 'Kikuo', duration: 8, id: 'NTrm_idbhUk', start: 62 },
+            { title: 'Konton Boogie', artist: 'Jon Yakitori', duration: 7, id: '1Swg-aBO9eY', start: 59 },
+            { title: 'HITO Mania', artist: 'Sasuke Haraguchi', duration: 8, id: 'HTxwOxFt5d4', start: 45 }
+        ];
+
+        let player = null, playerReady = false, currentTrack = null;
+        let started = false, pollId = null, waitId = null;
+
+        function renderDropPlaylist() {
+            const container = document.getElementById('drop-playlist');
+            if (!container) return;
+            container.innerHTML = dropTracks.map((t, idx) => `
+                <div class="drop-card flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition ${idx === dropTracks.length - 1 ? 'sm:col-span-2' : ''}" data-drop-idx="${idx}">
+                    <button type="button" onclick="toggleDrop(${idx})" class="flex-1 flex items-center justify-between gap-3 text-left text-xs min-w-0 cursor-pointer">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-slate-100 truncate">${t.title}</div>
+                            <div class="text-[10px] text-slate-400 truncate">${t.artist} • ${t.duration}с дроп</div>
+                        </div>
+                        <span class="eq flex items-end gap-0.5 h-5 shrink-0">
+                            <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                        </span>
+                    </button>
+                    <a href="https://youtu.be/${t.id}?t=${t.start}" target="_blank" rel="noopener noreferrer" title="Відкрити на YouTube" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white transition shrink-0">
+                        <i class="fa-brands fa-youtube text-sm"></i>
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function initPlayer() {
+            const box = document.createElement('div');
+            box.setAttribute('aria-hidden', 'true');
+            box.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none';
+            box.innerHTML = '<div id="yt-player"></div>';
+            document.body.appendChild(box);
+
+            window.onYouTubeIframeAPIReady = () => {
+                player = new YT.Player('yt-player', {
+                    width: 200,
+                    height: 200,
+                    playerVars: { playsinline: 1, controls: 0 },
+                    events: {
+                        onReady: () => { playerReady = true; },
+                        onStateChange: e => {
+                            if (!currentTrack) return;
+                            if (e.data === YT.PlayerState.PLAYING && player.getVideoData().video_id === currentTrack.id) {
+                                started = true;
+                                clearTimeout(waitId);
+                            }
+                            if (e.data === YT.PlayerState.ENDED && started) stopDrop('Дроп завершено');
+                        },
+                        onError: e => stopDrop(location.protocol === 'file:'
+                            ? 'Відкрий сайт через хостинг або localhost, не як файл'
+                            : `YouTube не дав відтворити це відео (помилка ${e.data})`)
+                    }
+                });
+            };
+            const api = document.createElement('script');
+            api.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(api);
+        }
+
+        function formatSec(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        function updateDropUI(playing, label, elapsed, total) {
+            const dot = document.getElementById('drop-status-dot');
+            dot.style.background = playing ? 'var(--accent-1)' : '#64748b';
+            dot.classList.toggle('animate-ping', playing);
+            document.getElementById('drop-status-text').textContent = label;
+            document.getElementById('drop-timer').textContent = `${formatSec(elapsed)} / ${formatSec(total)}`;
+            document.getElementById('drop-progress').style.width = total > 0 ? `${Math.min(100, (elapsed / total) * 100)}%` : '0%';
+            document.getElementById('drop-stop-btn').classList.toggle('hidden', !playing);
+        }
+
+        function toggleDrop(idx) {
+            const track = dropTracks[idx];
+            if (currentTrack === track) return stopDrop('Зупинено');
+            if (!playerReady) return showToast('Плеєр ще завантажується, натисни ще раз');
+            stopDrop('');
+            currentTrack = track;
+            const card = document.querySelector(`[data-drop-idx="${idx}"]`);
+            card.classList.add('accent-border');
+            updateDropUI(true, `Завантаження: ${track.title}`, 0, track.duration);
+            player.loadVideoById({ videoId: track.id, startSeconds: track.start });
+            waitId = setTimeout(() => stopDrop('Не запустилось, натисни ще раз'), 15000);
+
+            pollId = setInterval(() => {
+                if (!started) return;
+                const elapsed = Math.max(0, player.getCurrentTime() - track.start);
+                if (elapsed >= track.duration) return stopDrop(`Дроп «${track.title}» завершено`);
+                card.classList.add('playing');
+                updateDropUI(true, `Грає дроп: ${track.title}`, elapsed, track.duration);
+            }, 100);
+        }
+
+        function stopDrop(message) {
+            clearInterval(pollId);
+            clearTimeout(waitId);
+            currentTrack = null;
+            started = false;
+            if (playerReady) player.stopVideo();
+            document.querySelectorAll('.drop-card').forEach(c => c.classList.remove('playing', 'accent-border'));
+            updateDropUI(false, message || 'Натисни на трек — програє дроп і вимкнеться', 0, 0);
+        }
+
+        function addTelegram() {
+            const discord = document.querySelector('#contact button');
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap justify-center gap-3';
+            discord.before(row);
+            row.appendChild(discord);
+            row.insertAdjacentHTML('beforeend', `
+                <a href="https://t.me/Odynets_I" target="_blank" rel="noopener noreferrer" class="accent-btn px-7 py-4 rounded-2xl font-display font-bold text-sm hover:scale-105 transition inline-flex items-center gap-3">
+                    <i class="fa-brands fa-telegram text-lg"></i><span>@Odynets_I</span>
+                </a>`);
+            document.querySelector('#contact p').textContent = 'Скопіюй мій Discord або напиши мені в Telegram';
+        }
+
+        function initReveal() {
+            const items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(el => el.classList.add('visible'));
+                return;
+            }
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            items.forEach(el => observer.observe(el));
+        }
+
+        function initParticles() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas && canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            const count = Math.min(48, Math.floor((width * height) / 36000));
+            const particles = Array.from({ length: count }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 1.8 + 0.6,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.35,
+                a: Math.random() * 0.5 + 0.15
+            }));
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            function draw() {
+                const rgb = getComputedStyle(document.body).getPropertyValue('--particle').trim() || '0, 245, 212';
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = width;
+                    if (p.x > width) p.x = 0;
+                    if (p.y < 0) p.y = height;
+                    if (p.y > height) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${rgb}, ${p.a})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        }
+
+        renderDropPlaylist();
+        initPlayer();
+        addTelegram();
+        initReveal();
+        initParticles();
+    </script>
+    <!-- Секретний гліч-елемент -->
+    <style>
+        #glitch-btn { position: fixed; left: 18px; bottom: 18px; z-index: 45; font: 700 13px 'JetBrains Mono', monospace; color: var(--accent-1); background: #05050a; border: 1px solid var(--accent-1); padding: 8px 10px; cursor: pointer; animation: glitchLag 2.4s steps(1) infinite; }
+        @keyframes glitchLag {
+            0%, 62%, 100% { transform: none; text-shadow: none; clip-path: none; }
+            65% { transform: translate(-4px, 1px) skewX(18deg); text-shadow: 3px 0 var(--accent-2); }
+            70% { transform: translate(5px, -2px); clip-path: inset(0 0 45% 0); }
+            76% { transform: translate(-2px, 2px); clip-path: inset(50% 0 0 0); text-shadow: -3px 0 var(--accent-2); }
+            82% { transform: none; clip-path: none; }
+            90% { transform: translate(3px, 0) scaleY(1.3); }
+        }
+        #glitch-screen { position: fixed; inset: 0; z-index: 100; display: none; }
+        #glitch-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        #glitch-message { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; padding: 24px; text-align: center; }
+        #glitch-text { margin: auto; max-width: 700px; white-space: pre-wrap; line-height: 1.8; color: var(--accent-1); }
+    </style>
+    <button type="button" id="glitch-btn" aria-label="Секрет">01?_</button>
+    <div id="glitch-screen">
+        <canvas></canvas>
+        <div id="glitch-message">
+            <div id="glitch-text"></div>
+        </div>
+    </div>
+    <script>
+    (() => {
+        const SECRET_LINES = [
+            "Оу...",
+            "Чому ти тут опинився?",
+            "Ти не маєш бути тут!",
+            "Боже, боже, боже...",
+            "Ти розумієш що ти міг зламати весь сайт?",
+            "Добре, я все полагоджу",
+            "Але ти маєш перезавантажити сторінку",
+            "Я почекаю."
+        ];
+
+        const btn = document.getElementById('glitch-btn');
+        const screen = document.getElementById('glitch-screen');
+        const canvas = screen.querySelector('canvas');
+        const ctx = canvas.getContext('2d');
+        const text = document.getElementById('glitch-text');
+        let frame, typing;
+
+        function typeText(line = 0) {
+            screen.style.background = 'var(--bg)';
+            text.textContent = '';
+            const chars = Array.from(SECRET_LINES[line]);
+            let i = 0;
+            typing = setInterval(() => {
+                text.textContent += chars[i++] || '';
+                if (i >= chars.length) {
+                    clearInterval(typing);
+                    if (line + 1 < SECRET_LINES.length) typing = setTimeout(() => typeText(line + 1), 2500);
+                }
+            }, 55);
+        }
+
+        btn.addEventListener('click', async () => {
+            stopDrop('');
+            screen.style.display = 'block';
+            screen.style.background = 'transparent';
+            document.documentElement.style.overflow = 'hidden';
+            btn.style.visibility = 'hidden';
+
+            const root = document.documentElement;
+            const goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (goFull) {
+                try {
+                    await goFull.call(root);
+                    await new Promise(done => setTimeout(done, 300));
+                } catch (e) {}
+            }
+
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return typeText();
+
+            const w = canvas.width = innerWidth, h = canvas.height = innerHeight, size = 18;
+            const css = getComputedStyle(document.body);
+            const colors = [css.getPropertyValue('--accent-1'), css.getPropertyValue('--accent-2')];
+            const bg = css.getPropertyValue('--bg');
+            const cells = [];
+            for (let x = 0; x < w; x += size) {
+                for (let y = 0; y < h; y += size) {
+                    const delay = Math.hypot(x, h - y) / Math.hypot(w, h) * 2200 + Math.random() * 600;
+                    cells.push({ x, y, delay, speed: 40 + Math.random() * 260, color: colors[Math.random() < 0.7 ? 0 : 1] });
+                }
+            }
+            const begin = performance.now();
+            function draw(now) {
+                const t = now - begin;
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = bg;
+                for (const c of cells) if (t > c.delay) ctx.fillRect(c.x, c.y, size, size);
+                ctx.font = '15px monospace';
+                for (const c of cells) {
+                    const age = t - c.delay;
+                    if (age < 0 || age > 1400) continue;
+                    ctx.globalAlpha = 1 - age / 1400;
+                    ctx.fillStyle = c.color;
+                    ctx.fillText(Math.random() < 0.5 ? '0' : '1', c.x + 4, c.y + 14 + c.speed * (age / 1000) ** 2);
+                }
+                ctx.globalAlpha = 1;
+                if (t < 4300) frame = requestAnimationFrame(draw);
+                else typeText();
+            }
+            frame = requestAnimationFrame(draw);
+        });
+
+    })();
+    </script>
+</body>
+</html>
