@@ -334,32 +334,39 @@
     permission: custom.rocket
     permission message: &amp;cУ вас немає доступу до цієї команди!
     trigger:
+        # Визначаємо ціль: вказаний гравець або той, хто ввів команду
         if arg-1 is set:
             set {_target} to arg-1
         else:
             set {_target} to player
 
+        # Перевірка, чи гравець у мережі
         if {_target} is online:
+            # 1. Запущений ефект та звук на позиції цілі
             spawn firework at location of {_target}
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
 
+            # Повідомлення
             if {_target} is not player:
                 send "&amp;aВи підкинули гравця &amp;e%{_target}% &amp;aу небо!" to player
             send "&amp;aвас запустили в небо!" to {_target}
 
-
+            # 2. Додаємо гравця до списку захищених від падіння
             add {_target} to {rocket.no_fall::*}
 
+            # 3. Плавний підйом на ~500 блоків
             loop 35 times:
                 set velocity of {_target} to vector(0, 2.2, 0)
                 wait 3 ticks
         else:
             send "&amp;cВказаного гравця немає в мережі!" to player
 
+# Захист від шкоди при приземленні
 on damage of player:
     if damage cause is fall:
         if {rocket.no_fall::*} contains victim:
             cancel event
+            # Видаляємо гравця зі списку після приземлення
             remove victim from {rocket.no_fall::*}
             send "&amp;eВи успішно приземлилися!" to victim</code></pre>
             </div>
@@ -670,7 +677,7 @@ on damage of player:
             set {_target} to player
 
         if {_target} is online:
-
+            # 1. Запущений ефект та звук на позиції цілі
             spawn firework at location of {_target}
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
 
@@ -779,16 +786,16 @@ on damage of player:
 
         function initPlayer() {
             const box = document.createElement('div');
-            box.setAttribute('aria-hidden', 'true');
-            box.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none';
+            box.className = 'mt-3 w-full max-w-sm mx-auto aspect-video min-h-[200px] rounded-2xl overflow-hidden border border-white/10';
             box.innerHTML = '<div id="yt-player"></div>';
-            document.body.appendChild(box);
+            document.getElementById('drop-playlist').after(box);
+            box.insertAdjacentHTML('beforebegin', '<div id="player-label" class="mt-4 mb-1 text-center text-[11px] text-slate-400 uppercase tracking-wider">Міні плеєр</div>');
 
             window.onYouTubeIframeAPIReady = () => {
                 player = new YT.Player('yt-player', {
-                    width: 200,
-                    height: 200,
-                    playerVars: { playsinline: 1, controls: 0 },
+                    width: '100%',
+                    height: '100%',
+                    playerVars: { playsinline: 1, controls: 1 },
                     events: {
                         onReady: () => { playerReady = true; },
                         onStateChange: e => {
@@ -831,11 +838,12 @@ on damage of player:
             if (!playerReady) return showToast('Плеєр ще завантажується, натисни ще раз');
             stopDrop('');
             currentTrack = track;
+            document.getElementById('player-label').textContent = `Міні плеєр: ${track.title} — ${track.artist}`;
             const card = document.querySelector(`[data-drop-idx="${idx}"]`);
             card.classList.add('accent-border');
             updateDropUI(true, `Завантаження: ${track.title}`, 0, track.duration);
             player.loadVideoById({ videoId: track.id, startSeconds: track.start });
-            waitId = setTimeout(() => stopDrop('Не запустилось, натисни ще раз'), 15000);
+            waitId = setTimeout(() => stopDrop('Не запустилось, натисни ще раз'), 90000);
 
             pollId = setInterval(() => {
                 if (!started) return;
