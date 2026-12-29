@@ -333,39 +333,32 @@
     permission: custom.rocket
     permission message: &amp;cУ вас немає доступу до цієї команди!
     trigger:
-        # Визначаємо ціль: вказаний гравець або той, хто ввів команду
         if arg-1 is set:
             set {_target} to arg-1
         else:
             set {_target} to player
 
-        # Перевірка, чи гравець у мережі
         if {_target} is online:
-            # 1. Запущений ефект та звук на позиції цілі
             spawn firework at location of {_target}
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
 
-            # Повідомлення
             if {_target} is not player:
                 send "&amp;aВи підкинули гравця &amp;e%{_target}% &amp;aу небо!" to player
             send "&amp;aвас запустили в небо!" to {_target}
 
-            # 2. Додаємо гравця до списку захищених від падіння
+
             add {_target} to {rocket.no_fall::*}
 
-            # 3. Плавний підйом на ~500 блоків
             loop 35 times:
                 set velocity of {_target} to vector(0, 2.2, 0)
                 wait 3 ticks
         else:
             send "&amp;cВказаного гравця немає в мережі!" to player
 
-# Захист від шкоди при приземленні
 on damage of player:
     if damage cause is fall:
         if {rocket.no_fall::*} contains victim:
             cancel event
-            # Видаляємо гравця зі списку після приземлення
             remove victim from {rocket.no_fall::*}
             send "&amp;eВи успішно приземлилися!" to victim</code></pre>
             </div>
@@ -676,7 +669,7 @@ on damage of player:
             set {_target} to player
 
         if {_target} is online:
-            # 1. Запущений ефект та звук на позиції цілі
+
             spawn firework at location of {_target}
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 1 at location of {_target}
 
